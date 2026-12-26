@@ -266,6 +266,9 @@ mycallspec(struct callspec *cs)
 #endif
 	}
 	cs->stkadj = (parmoff-ARGINIT)/SZCHAR;
+	/* callee pops hidden struct return pointer */
+	if ((cs->rv.flags & (RV_STRET|RV_ARG0_REG)) == RV_STRET)
+		cs->stkadj -= SZINT/SZCHAR;
 }
 #endif
 

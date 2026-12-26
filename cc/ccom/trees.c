@@ -370,9 +370,9 @@ buildtree(int o, P1ND *l, P1ND *r)
 		/*
 		 * Modify the trees so that the compound op is rewritten.
 		 */
-		/* avoid casting of LHS */
+		/* avoid casting of LHS, floating RHS must keep its fraction */
 		if ((cdope(o) & SIMPFLG) && ISINTEGER(l->n_type) && 
-		    l->n_type != BOOL) 
+		    ISINTEGER(r->n_type) && l->n_type != BOOL) 
 			r = ccast(r, l->n_type, l->n_qual, l->n_df, l->pss);
 
 		r = buildtree(UNASG o, p1tcopy(l), r);

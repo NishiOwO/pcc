@@ -460,6 +460,8 @@ extern int msettings;
 #define	ATTR_MI_TARGET	ATTR_I386_FCMPLRET, ATTR_I386_FPPOP
 
 #define	NEWPARAMS
+/* x87 stack slots cannot stay live across other expressions */
+#define	CALLTEMP_ONSTACK(t)	((t) == FLOAT || (t) == DOUBLE || (t) == LDOUBLE)
 #define	NEWSHAPES
 
 /* floating point definitions */

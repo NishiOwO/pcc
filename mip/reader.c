@@ -606,6 +606,10 @@ prepnode(NODE *p, struct interpass *iplnk)
 	DLIST_INSERT_BEFORE(iplnk, ip, qelem);
 }
 
+#ifndef CALLTEMP_ONSTACK
+#define	CALLTEMP_ONSTACK(t)	0
+#endif
+
 /*
  * If a CALL has its parameters in registers then prepend all CALLs and UCALLs
  * below to its own IP links.
@@ -644,10 +648,22 @@ callsrch(NODE *p, struct interpass *iplnk, int prepucall)
 	}
 	if (prepcall || prepucall) {
 		if (iplnk->ip_node != p) {
-			int num = p2env.epp->ip_tmpnum++;
-			q = mklnode(TEMP, 0, num, p->n_type);
+			TWORD t = p->n_type;
+			int num;
+
 			r = talloc(); *r = *p;
-			q = mkbinode(ASSIGN, q, r, p->n_type);
+			if (CALLTEMP_ONSTACK(t)) {
+				num = freetemp(szty(t));
+				q = mklnode(OREG, num, FPREG, t);
+				prepnode(mkbinode(ASSIGN, q, r, t), iplnk);
+				q = mklnode(OREG, num, FPREG, t);
+				*p = *q;
+				nfree(q);
+				return;
+			}
+			num = p2env.epp->ip_tmpnum++;
+			q = mklnode(TEMP, 0, num, t);
+			q = mkbinode(ASSIGN, q, r, t);
 			prepnode(q, iplnk);
 			p->n_op = TEMP;
 			regno(p) = num;
